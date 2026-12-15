@@ -2276,6 +2276,7 @@ CREATE POLICY "Akses penuh transaksi per store" ON public.grosir_transactions
 
         // --- 2. INISIALISASI SAAT HALAMAN DIMUAT ---
         window.onload = async function() {
+            const ownerAccessRequested = new URLSearchParams(window.location.search).get('owner') === '1';
             loadConfigFromStorage();
             checkUrlLicenseActivation();
             setupPwaManifestAndWorker();
@@ -2296,6 +2297,16 @@ CREATE POLICY "Akses penuh transaksi per store" ON public.grosir_transactions
             renderReports();
             startClock();
             enforceLicenseGate();
+
+            if (ownerAccessRequested && !isMemberClientMode()) {
+                openLicenseModal();
+                window.setTimeout(() => {
+                    const ownerPinInput = document.getElementById('owner-pin-input');
+                    if (!ownerPinInput) return;
+                    ownerPinInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    ownerPinInput.focus({ preventScroll: true });
+                }, 300);
+            }
 
             // Jika kredensial Supabase sudah tersimpan, inisialisasi & tarik data terbaru dari Cloud
             if (appConfig.supabaseUrl && appConfig.supabaseKey) {
